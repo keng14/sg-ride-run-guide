@@ -63,7 +63,19 @@ button,[role=button],.switch,.rcard,input[type=range],select,label{touch-action:
 /* ===== การ์ดจุดแวะ ===== */
 #wp{position:absolute;z-index:3;top:calc(60px + env(safe-area-inset-top));left:10px;right:10px;max-width:360px;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 6px 24px rgba(15,23,42,.25)}
 #wp .art{height:120px;position:relative;background:#cfe8f2}
-#wp .art svg,#wp .art img{width:100%;height:100%;object-fit:cover;display:block}
+#wpArt svg{width:100%;height:120px;display:block}
+#wp .art.has-photo{height:auto;background:#0f172a}
+#wp .num,#wp .x{z-index:1}
+.wp-photo-preview{position:relative;display:grid;place-items:center;width:100%;min-height:104px;border:0;padding:0;background:radial-gradient(ellipse at top,#334155,#0f172a);cursor:zoom-in}
+.wp-photo-preview img{display:block;width:auto;height:auto;max-width:100%;max-height:min(228px,34dvh);object-fit:contain}
+.wp-photo-preview:focus-visible{outline:3px solid #5eead4;outline-offset:-4px}
+.wp-photo-expand,.wp-photo-close{display:grid;place-items:center;width:44px;height:44px;border:1px solid #ffffff52;border-radius:999px;background:#0f172ae8;color:#fff}
+.wp-photo-expand{position:absolute;right:10px;bottom:10px;line-height:1;font-size:22px;pointer-events:none}
+#wpPhoto{position:fixed;inset:0;width:max-content;max-width:calc(100% - 24px);max-height:calc(100% - 24px);margin:auto;padding:12px;border:1px solid #ffffff38;border-radius:18px;background:#0f172a;color:#f8fafc}
+#wpPhoto::backdrop{background:#020617d9}
+.wp-photo-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px;padding-left:4px}
+.wp-photo-close{flex:none;font-size:24px}
+#wpPhotoImage{display:block;margin:auto;width:auto;height:auto;max-width:min(100%,1100px);max-height:calc(100dvh - 115px);object-fit:contain}
 #wp .num{position:absolute;left:10px;top:10px;background:var(--orange);color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:3px 10px}
 #wp .x{position:absolute;right:6px;top:6px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:20px;line-height:1}
 #wp .txt{padding:10px 14px 12px}#wp h3{margin:0;font-size:16px}
@@ -236,6 +248,10 @@ input[type=range]{width:100%;height:var(--tap);margin:0;accent-color:var(--teal)
  <div class="txt"><h3 id="wpTitle"></h3><p id="wpDesc"></p><div class="trn" id="wpTr"></div>
   <a class="sv" id="wpSv" target="_blank" rel="noopener">↗ <span data-i="vSv"></span></a><br><label class="photo"><span data-i="addPhoto"></span><input type="file" id="photoIn" accept="image/*" hidden></label></div>
 </aside>
+<dialog id="wpPhoto" aria-labelledby="wpPhotoTitle">
+ <div class="wp-photo-bar"><strong id="wpPhotoTitle"></strong><button class="wp-photo-close" id="wpPhotoClose" type="button" autofocus>×</button></div>
+ <img id="wpPhotoImage" alt="">
+</dialog>
 
 <section id="sheet">
  <button id="grab" data-ia="toggleSheet" aria-expanded="true"><span></span></button>
@@ -604,14 +620,64 @@ function selectStop(i,fly){
  sel=i;const q=cur.pts[i];if(!q)return;
  $('wpNum').textContent=t('stopOf',{a:i+1,b:cur.pts.length});$('wpSv').href=svUrl([q.lng,q.lat]);$('wpTitle').textContent=pname(q,i);$('wpDesc').textContent=pdesc(q);
  $('wpTr').innerHTML=transitHtml(q);
- const a=$('wpArt');a.innerHTML=q.photo?'':art(q.ty||'park');
- if(q.photo){const im=new Image();im.alt=pname(q,i);if(q.full)im.onerror=()=>{a.innerHTML=art(q.ty||'park')};im.src=q.photo;if(q.full){const l=document.createElement('a');l.href=q.full;l.target='_blank';l.rel='noopener';l.style.cssText='display:block;width:100%;height:100%';l.appendChild(im);a.appendChild(l)}else a.appendChild(im)}
+ renderStopPhoto(q,pname(q,i));
  $('wp').hidden=false;renderStops();
  if(fly){pos=wpD[i];update(false);map.flyTo({center:[q.lng,q.lat],zoom:mode==='2d'?15.5:16.2,pitch:pitchV,duration:reduce?0:900})}
 }
+function renderStopPhoto(stop,title){
+ const frame=$('wpArt');
+ const artPanel=frame.parentElement;
+ const showIllustration=()=>{
+  artPanel.classList.remove('has-photo');
+  frame.innerHTML=art(stop.ty||'park');
+ };
+ if(!stop.photo){showIllustration();return;}
+
+ const preview=document.createElement('button');
+ preview.type='button';
+ preview.className='wp-photo-preview';
+ preview.setAttribute('aria-haspopup','dialog');
+ preview.setAttribute('aria-label',lang==='th'?'ขยายรูป '+title:'Enlarge photo of '+title);
+ const image=new Image();
+ image.alt=title;
+ image.decoding='async';
+ const expand=document.createElement('span');
+ expand.className='wp-photo-expand';
+ expand.setAttribute('aria-hidden','true');
+ expand.textContent='⛶';
+
+ let source=stop.full||stop.photo;
+ image.onerror=()=>{
+  if(image.parentElement!==preview||preview.parentElement!==frame)return;
+  if(source!==stop.photo){source=stop.photo;image.src=source;}
+  else showIllustration();
+ };
+ preview.onclick=()=>{
+  const dialog=$('wpPhoto');
+  const fullImage=$('wpPhotoImage');
+  $('wpPhotoTitle').textContent=title;
+  $('wpPhotoClose').setAttribute('aria-label',t('close'));
+  fullImage.alt=title;
+  fullImage.src=source;
+  dialog.showModal();
+ };
+
+ preview.append(image,expand);
+ frame.replaceChildren(preview);
+ artPanel.classList.add('has-photo');
+ image.src=source;
+}
+$('wpPhotoClose').onclick=()=>$('wpPhoto').close();
+$('wpPhoto').onclick=e=>{
+ if(e.target!==e.currentTarget)return;
+ const bounds=e.currentTarget.getBoundingClientRect();
+ if(e.clientX<bounds.left||e.clientX>bounds.right||e.clientY<bounds.top||e.clientY>bounds.bottom){
+  e.currentTarget.close();
+ }
+};
 function hideCard(){$('wp').hidden=true;sel=-1}
 $('wpClose').onclick=()=>{hideCard();renderStops()};
-$('photoIn').onchange=e=>{const f=e.target.files[0];if(!f||sel<0)return;cur.pts[sel].photo=URL.createObjectURL(f);selectStop(sel,false);e.target.value=''};
+$('photoIn').onchange=e=>{const f=e.target.files[0];if(!f||sel<0)return;cur.pts[sel].photo=URL.createObjectURL(f);cur.pts[sel].full=null;selectStop(sel,false);e.target.value=''};
 
 /* ================= โซน (แยกสี) ================= */
 // ขอบเขตโซนเป็นการแบ่งหยาบ ๆ เพื่อดูภาพรวม ไม่ใช่เขตปกครองทางการ (ส่วนที่เป็นทะเลถูกชั้นน้ำของแผนที่ทับอยู่)
