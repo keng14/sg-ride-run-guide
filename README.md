@@ -92,3 +92,14 @@ img/                  รูปประกอบเส้น Marina Bay (merlio
 ---
 
 Made by [@keng14](https://github.com/keng14)
+
+## เครดิตภาพ / Photo credits
+
+- The five Marina Bay illustrations are AI-generated 2D anime adaptations of images in the supplied guide.
+- [MacRitchie Reservoir.jpg](https://commons.wikimedia.org/wiki/File:MacRitchie_Reservoir.jpg) by Calvin Teo, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- [MacRitchie Reservoir Broadwalk.jpg](https://commons.wikimedia.org/wiki/File:MacRitchie_Reservoir_Broadwalk.jpg) by Sengkang, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- [At East Coast Park, Singapore 2023 046.jpg](https://commons.wikimedia.org/wiki/File:At_East_Coast_Park,_Singapore_2023_046.jpg) by [Mike Peel](https://www.mikepeel.net/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- [Looking east from Bedok Jetty at East Coast Park and Singapore Strait](https://commons.wikimedia.org/wiki/File:Looking_east_from_Bedok_Jetty_at_East_Coast_Park_and_Singapore_Strait_030426.jpg) by Seloloving, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+The four Commons photos were adapted into AI-generated 2D anime illustrations with runners or cyclists added. Each illustration and its preview are provided under the source license listed above.
+
